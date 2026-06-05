@@ -1,0 +1,22 @@
+version: '3'
+services:
+  pg_admin:
+    image: dpage/pgadmin4:latest
+    ports:
+      - '8000:80'
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=user@domain.com
+      - PGADMIN_DEFAULT_PASSWORD=password
+  sql_sandbox_db:
+    image: postgres:latest
+    volumes:
+      - sql_sandbox_postgres_data:/var/lib/postgresql/18/docker
+    ports:
+      - '5432:5432'
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=sql_sandbox_db
+
+volumes:
+  sql_sandbox_postgres_data:
