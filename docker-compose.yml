@@ -7,6 +7,15 @@ services:
     environment:
       - PGADMIN_DEFAULT_EMAIL=user@domain.com
       - PGADMIN_DEFAULT_PASSWORD=password
+    configs:
+      - source: pgadmin-pgpass
+        target: /config/pgpass
+        uid: "5050"
+        gid: "5050"
+        mode: 0400
+      - source: pgadmin-servers
+        target: /pgadmin4/servers.json
+        mode: 0444
   sql_sandbox_db:
     image: postgres:latest
     volumes:
@@ -17,6 +26,26 @@ services:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=sql_sandbox_db
+
+configs:
+  pgadmin-servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "Local Postgres",
+            "Group": "Servers",
+            "Host": "sql_sandbox_db",
+            "Port": 5432,
+            "MaintenanceDB": "sql_sandbox_db",
+            "Username": "user",
+            "PassFile": "/config/pgpass"
+          }
+        }
+      }
+  pgadmin-pgpass:
+    content: |
+      sql_sandbox_db:5432:sql_sandbox_db:user:password
 
 volumes:
   sql_sandbox_postgres_data:
